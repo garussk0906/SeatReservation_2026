@@ -468,4 +468,91 @@ onMounted(() => {
 .dropdown-list::-webkit-scrollbar-thumb:hover {
   background: #9ca3af;
 }
+
+/* ============================================
+ * АДАПТИВНОСТЬ
+ * ============================================ */
+
+/* Мобильные (до 768px) */
+@media (max-width: 768px) {
+  .dropdown-content {
+    position: fixed;
+    top: 60px;
+    right: 10px;
+    left: 10px;
+    width: auto;
+    max-height: 70vh;
+  }
+
+  .notification-item {
+    padding: 0.875rem 1rem;
+  }
+
+  .notification-icon {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .notification-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .notification-title {
+    font-size: 0.85rem;
+  }
+
+  .notification-time {
+    font-size: 0.7rem;
+  }
+}
+
+/* Маленькие мобильные (до 480px) */
+@media (max-width: 480px) {
+  .dropdown-content {
+    top: 50px;
+    right: 5px;
+    left: 5px;
+    max-height: 60vh;
+  }
+
+  .dropdown-header {
+    padding: 0.75rem 1rem;
+  }
+
+  .dropdown-header h3 {
+    font-size: 0.9rem;
+  }
+
+  .notification-item {
+    padding: 0.75rem;
+    gap: 0.625rem;
+  }
+
+  .notification-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .notification-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .notification-title {
+    font-size: 0.8rem;
+  }
+
+  .notification-time {
+    font-size: 0.65rem;
+  }
+
+  .dropdown-footer {
+    padding: 0.625rem 1rem;
+  }
+
+  .view-all-link {
+    font-size: 0.8rem;
+  }
+}
 </style>

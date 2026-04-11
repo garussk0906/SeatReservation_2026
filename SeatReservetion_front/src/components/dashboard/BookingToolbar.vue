@@ -521,4 +521,152 @@ onUnmounted(() => {
 .info-separator {
   color: #ccc;
 }
+
+/* ============================================
+ * АДАПТИВНОСТЬ
+ * ============================================ */
+
+/* Планшет (до 1024px) */
+@media (max-width: 1024px) {
+  .booking-toolbar {
+    gap: 1.5rem;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .room-selector {
+    min-width: 250px;
+  }
+}
+
+/* Мобильные (до 768px) */
+@media (max-width: 768px) {
+  .booking-toolbar {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .toolbar-section {
+    width: 100%;
+  }
+
+  .room-selector {
+    width: 100%;
+    min-width: unset;
+  }
+
+  .room-select {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: var(--font-size-sm);
+  }
+
+  .date-display {
+    width: 100%;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    font-size: var(--font-size-sm);
+  }
+
+  .mini-calendar {
+    width: 100%;
+    min-width: unset;
+  }
+
+  .info-section {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .room-info-display {
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    font-size: var(--font-size-sm);
+    flex-wrap: wrap;
+  }
+
+  .toolbar-label {
+    font-size: 11px;
+  }
+
+  .label-icon-svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* Маленькие мобильные (до 480px) */
+@media (max-width: 480px) {
+  .booking-toolbar {
+    padding: 0.75rem;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .room-select {
+    padding: 0.625rem 0.875rem;
+    font-size: var(--font-size-xs);
+  }
+
+  .date-display {
+    padding: 0.625rem 0.75rem;
+    font-size: var(--font-size-xs);
+  }
+
+  .calendar-icon-svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .mini-calendar {
+    padding: 0.75rem;
+    min-width: unset;
+    width: calc(100vw - 2rem);
+  }
+
+  .calendar-header {
+    margin-bottom: 0.75rem;
+  }
+
+  .calendar-month-year {
+    font-size: var(--font-size-sm);
+  }
+
+  .calendar-nav {
+    font-size: 1rem;
+    padding: 0.2rem 0.4rem;
+  }
+
+  .calendar-grid {
+    gap: 0.125rem;
+  }
+
+  .calendar-day {
+    font-size: 0.75rem;
+  }
+
+  .room-info-display {
+    padding: 0.5rem 0.625rem;
+    font-size: var(--font-size-xs);
+    gap: 0.5rem;
+  }
+
+  .info-label {
+    font-size: 11px;
+  }
+
+  .info-value {
+    font-size: var(--font-size-xs);
+  }
+
+  .toolbar-label {
+    font-size: 10px;
+  }
+
+  .label-icon-svg {
+    width: 14px;
+    height: 14px;
+  }
+}
 </style>

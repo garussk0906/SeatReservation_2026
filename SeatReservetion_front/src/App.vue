@@ -168,4 +168,36 @@ body {
   font-family: inherit;
   line-height: var(--line-height-normal);
 }
+
+/* ============================================
+ * ГЛОБАЛЬНАЯ МОБИЛЬНАЯ АДАПТИВНОСТЬ
+ * ============================================ */
+
+/* Уменьшаем масштаб на мобильных для компактности */
+@media (max-width: 768px) {
+  :root {
+    --font-size-xs: 0.6875rem;    /* 11px */
+    --font-size-sm: 0.8125rem;    /* 13px */
+    --font-size-base: 0.9375rem;  /* 15px */
+    --font-size-lg: 1.0625rem;    /* 17px */
+    --font-size-xl: 1.1875rem;    /* 19px */
+    --font-size-2xl: 1.375rem;    /* 22px */
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --font-size-xs: 0.625rem;     /* 10px */
+    --font-size-sm: 0.75rem;      /* 12px */
+    --font-size-base: 0.875rem;   /* 14px */
+    --font-size-lg: 1rem;         /* 16px */
+    --font-size-xl: 1.125rem;     /* 18px */
+    --font-size-2xl: 1.25rem;     /* 20px */
+    
+    --spacing-xs: 0.375rem;   /* 6px */
+    --spacing-sm: 0.75rem;    /* 12px */
+    --spacing-md: 1rem;       /* 16px */
+    --spacing-lg: 1.5rem;     /* 24px */
+  }
+}
 </style>

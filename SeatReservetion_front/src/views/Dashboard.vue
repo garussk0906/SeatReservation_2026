@@ -807,4 +807,232 @@ onMounted(async () => {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* ============================================
+ * АДАПТИВНОСТЬ
+ * ============================================ */
+
+/* Планшет (до 1024px) */
+@media (max-width: 1024px) {
+  .dashboard-container {
+    padding: 1.5rem;
+  }
+
+  .dashboard-main {
+    padding: 1.5rem;
+  }
+
+  .plan-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .plan-stats {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* Мобильные (до 768px) */
+@media (max-width: 768px) {
+  .dashboard-page {
+    padding-top: 70px;
+  }
+
+  .dashboard-container {
+    padding: 1rem;
+  }
+
+  .dashboard-main {
+    padding: 1rem;
+    border-radius: var(--radius-lg);
+    min-height: calc(100vh - 200px);
+  }
+
+  .plan-section {
+    min-height: 400px;
+  }
+
+  .no-selection {
+    min-height: 400px;
+  }
+
+  .plan-header {
+    padding: 1rem;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .plan-title h2 {
+    font-size: var(--font-size-xl);
+  }
+
+  .plan-stats {
+    gap: 1rem;
+    width: 100%;
+    justify-content: space-around;
+  }
+
+  .stat-value {
+    font-size: var(--font-size-xl);
+  }
+
+  .stat-label {
+    font-size: var(--font-size-xs);
+  }
+
+  .my-bookings-section {
+    padding: 1rem;
+    margin-top: 1rem;
+  }
+
+  .my-bookings-section h3 {
+    font-size: var(--font-size-lg);
+    margin-bottom: 1rem;
+  }
+
+  .booking-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  .booking-actions {
+    width: 100%;
+  }
+
+  .cancel-btn {
+    width: 100%;
+    padding: 0.75rem;
+  }
+
+  .empty-icon-svg {
+    width: 60px;
+    height: 60px;
+  }
+
+  .empty-state h3 {
+    font-size: var(--font-size-lg);
+  }
+
+  .empty-state p {
+    font-size: var(--font-size-sm);
+  }
+}
+
+/* Маленькие мобильные (до 480px) */
+@media (max-width: 480px) {
+  .dashboard-page {
+    padding-top: 60px;
+  }
+
+  .dashboard-container {
+    padding: 0.75rem;
+  }
+
+  .dashboard-main {
+    padding: 0.75rem;
+    border-radius: var(--radius-md);
+  }
+
+  .plan-section {
+    min-height: 350px;
+    border-radius: var(--radius-md);
+  }
+
+  .no-selection {
+    min-height: 350px;
+  }
+
+  .plan-header {
+    padding: 0.75rem;
+  }
+
+  .plan-title h2 {
+    font-size: var(--font-size-lg);
+  }
+
+  .plan-address {
+    font-size: var(--font-size-xs);
+  }
+
+  .room-inactive-warning {
+    font-size: var(--font-size-xs);
+    padding: 0.4rem 0.75rem;
+  }
+
+  .warning-icon-inline {
+    width: 14px;
+    height: 14px;
+  }
+
+  .plan-stats {
+    gap: 0.75rem;
+  }
+
+  .stat-value {
+    font-size: var(--font-size-lg);
+  }
+
+  .stat-label {
+    font-size: 10px;
+  }
+
+  .my-bookings-section {
+    padding: 0.75rem;
+  }
+
+  .my-bookings-section h3 {
+    font-size: var(--font-size-base);
+    margin-bottom: 0.75rem;
+  }
+
+  .booking-item {
+    padding: 0.75rem;
+  }
+
+  .booking-info h4 {
+    font-size: var(--font-size-sm);
+  }
+
+  .booking-room,
+  .booking-date,
+  .booking-status {
+    font-size: var(--font-size-xs);
+  }
+
+  .cancel-btn {
+    padding: 0.625rem;
+    font-size: var(--font-size-xs);
+  }
+
+  .toggle-btn {
+    padding: 0.625rem 1.25rem;
+    font-size: var(--font-size-xs);
+  }
+
+  .empty-icon-svg {
+    width: 48px;
+    height: 48px;
+  }
+
+  .empty-state h3 {
+    font-size: var(--font-size-base);
+  }
+
+  .empty-state p {
+    font-size: var(--font-size-xs);
+  }
+
+  .no-bookings-icon-svg {
+    width: 48px;
+    height: 48px;
+  }
+
+  .no-bookings p {
+    font-size: var(--font-size-sm);
+  }
+}
 </style>
