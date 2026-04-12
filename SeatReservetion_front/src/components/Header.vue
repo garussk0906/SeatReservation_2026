@@ -66,11 +66,11 @@
 
     <!-- Мобильное выпадающее меню -->
     <transition name="mobile-menu">
-      <div v-if="isMobileMenuOpen" class="mobile-menu">
-        <div class="mobile-menu-content">
+      <div v-if="isMobileMenuOpen" class="mobile-menu" @click="closeMobileMenu">
+        <div class="mobile-menu-content" @click.stop>
           <button
             v-if="authStore.isAdmin"
-            @click="goToAdmin; closeMobileMenu()"
+            @click="handleMobileMenuAction(goToAdmin)"
             class="mobile-menu-item admin-btn"
           >
             <svg class="mobile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -84,13 +84,13 @@
             v-for="action in actions"
             :key="action.key"
             :class="['mobile-menu-item', action.className]"
-            @click="action.onClick; closeMobileMenu()"
+            @click="handleMobileMenuAction(action.onClick)"
           >
             {{ action.text }}
           </button>
 
           <button
-            @click="goToProfile; closeMobileMenu()"
+            @click="handleMobileMenuAction(goToProfile)"
             class="mobile-menu-item profile-btn"
           >
             <div class="mobile-user-avatar">{{ getInitials() }}</div>
@@ -99,7 +99,7 @@
 
           <button
             v-if="showLogout"
-            @click="handleLogout; closeMobileMenu()"
+            @click="handleMobileMenuAction(handleLogout)"
             class="mobile-menu-item logout-btn-mobile"
           >
             <svg class="mobile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -179,6 +179,18 @@ const toggleMobileMenu = () => {
 
 const closeMobileMenu = () => {
   isMobileMenuOpen.value = false
+}
+
+// Обработчик действий из мобильного меню с задержкой закрытия
+const handleMobileMenuAction = (action) => {
+  // Сначала выполняем действие
+  if (typeof action === 'function') {
+    action()
+  }
+  // Закрываем меню с небольшой задержкой (чтобы transition навигации успел начаться)
+  setTimeout(() => {
+    closeMobileMenu()
+  }, 150)
 }
 
 // Закрытие меню при клике вне
@@ -429,6 +441,9 @@ onUnmounted(() => {
   background: rgba(0, 0, 0, 0.5);
   z-index: 1000;
   padding-top: 80px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
 }
 
 .mobile-menu-content {
@@ -441,6 +456,8 @@ onUnmounted(() => {
   gap: 0.5rem;
   max-height: calc(100vh - 80px);
   overflow-y: auto;
+  width: 100%;
+  max-width: 400px;
 }
 
 .mobile-menu-item {
