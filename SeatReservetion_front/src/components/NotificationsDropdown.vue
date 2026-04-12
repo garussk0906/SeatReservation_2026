@@ -195,13 +195,14 @@ const formatTime = (dateString) => {
 }
 
 // Загружаем уведомления при монтировании компонента
+// (на случай если App.vue ещё не загрузил)
 onMounted(async () => {
-  // Загружаем непрочитанные уведомления сразу при монтировании
-  // чтобы бейдж отображался корректно
-  try {
-    await notificationStore.fetchMyNotifications(5, 0)
-  } catch (error) {
-    console.error('Ошибка загрузки уведомлений при монтировании:', error)
+  if (notificationStore.notifications.length === 0) {
+    try {
+      await notificationStore.fetchMyNotifications(5, 0)
+    } catch (error) {
+      // Не критично
+    }
   }
 })
 </script>

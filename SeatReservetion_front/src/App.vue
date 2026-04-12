@@ -3,13 +3,33 @@ import { RouterView, useRoute } from 'vue-router'
 import NotificationToast from './components/NotificationToast.vue'
 import Header from './components/Header.vue'
 import { useAuthStore } from './stores/auth'
-import { computed } from 'vue'
+import { useServerNotificationStore } from './stores/serverNotifications'
+import { computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import './styles/variables.css'
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+const serverNotificationStore = useServerNotificationStore()
+
+// Загружаем уведомления после авторизации
+const loadServerNotifications = async () => {
+  if (authStore.isAuthenticated) {
+    try {
+      await serverNotificationStore.fetchMyNotifications(5, 0)
+    } catch (e) {
+      // Не критично
+    }
+  }
+}
+
+// Следим за изменением авторизации
+watch(() => authStore.isAuthenticated, (isAuth) => {
+  if (isAuth) {
+    loadServerNotifications()
+  }
+}, { immediate: true })
 
 // Показываем Header только для авторизованных пользователей
 // Исключение: страница редактора помещений (RoomEditor)
