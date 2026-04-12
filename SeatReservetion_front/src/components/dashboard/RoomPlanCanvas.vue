@@ -615,8 +615,15 @@ onMounted(() => {
     // Устанавливаем размеры
     const resize = () => {
       if (container.value && canvas.value) {
-        canvas.value.width = container.value.clientWidth
-        canvas.value.height = container.value.clientHeight * 2  // Увеличиваем высоту в 2 раза
+        // Размер canvas = размер поля (в пикселях) + запас для панорамирования
+        const gridSize = 20
+        const fieldW = props.fieldWidth * gridSize
+        const fieldH = props.fieldHeight * gridSize
+        const padding = 1000 // запас вокруг поля
+
+        canvas.value.width = fieldW + padding * 2
+        canvas.value.height = fieldH + padding * 2
+
         draw()
       }
     }
@@ -657,18 +664,42 @@ defineExpose({
 .room-plan-canvas-container {
   position: relative;
   width: 100%;
-  height: 100%;
-  min-height: 500px;
+  /* Фиксированная высота с прокруткой внутри */
+  height: 600px;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 249, 250, 0.98) 100%);
   border-radius: 12px;
-  overflow: hidden;
+  overflow: auto;
   box-shadow: 0 4px 16px rgba(102, 126, 234, 0.15);
 }
 
 .room-plan-canvas {
-  width: 100%;
-  height: 100%;
+  /* Canvas всегда больше контейнера для панорамирования */
+  display: block;
   cursor: default;
+  touch-action: none;
+}
+
+/* Адаптивность для планшетов */
+@media (max-width: 1024px) {
+  .room-plan-canvas-container {
+    height: 500px;
+  }
+}
+
+/* Мобильные устройства */
+@media (max-width: 768px) {
+  .room-plan-canvas-container {
+    height: 450px;
+    border-radius: var(--radius-lg);
+  }
+}
+
+/* Маленькие мобильные */
+@media (max-width: 480px) {
+  .room-plan-canvas-container {
+    height: 400px;
+    border-radius: var(--radius-md);
+  }
 }
 
 .zoom-controls {
