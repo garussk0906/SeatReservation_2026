@@ -156,6 +156,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { bookingsAPI, roomsAPI } from '@/services/api'
 import { useNotificationStore } from '@/stores/notifications'
+import { useServerNotificationStore } from '@/stores/serverNotifications'
 import Header from '@/components/Header.vue'
 import BookingToolbar from '@/components/dashboard/BookingToolbar.vue'
 import RoomPlanCanvas from '@/components/dashboard/RoomPlanCanvas.vue'
@@ -164,6 +165,7 @@ import BookingConfirmModal from '@/components/dashboard/BookingConfirmModal.vue'
 const router = useRouter()
 const authStore = useAuthStore()
 const notificationStore = useNotificationStore()
+const serverNotificationStore = useServerNotificationStore()
 
 // Состояние выбора
 const selection = ref({ roomId: null, date: null })
@@ -302,6 +304,13 @@ const handleModalConfirm = async ({ workspaceId, bookingId, date }) => {
       await bookingsAPI.cancelBooking(bookingId)
       console.log('Бронирование отменено на backend')
       notificationStore.success('Бронирование отменено', 'Отмена бронирования')
+
+      // Обновляем серверные уведомления (бейдж на колокольчике)
+      try {
+        await serverNotificationStore.fetchMyNotifications(5, 0)
+      } catch (e) {
+        // Не критично — продолжаем работу
+      }
     }
 
     closeModal()
