@@ -10,6 +10,10 @@
       @mousedown="handleMouseDown"
       @mousemove="handleMouseMove"
       @mouseup="handleMouseUp"
+      @mouseleave="handleMouseUp"
+      @touchstart="handleTouchStart"
+      @touchmove="handleTouchMove"
+      @touchend="handleTouchEnd"
       @click="handleClick"
       @wheel="handleWheel"
     ></canvas>
@@ -313,11 +317,11 @@ const drawWorkspace = async (c, workspace) => {
   c.restore()
 }
 
-// Обработчики событий
+// Обработчики событий (мышь)
 const handleMouseDown = (e) => {
   // Только левая кнопка мыши для навигации
   if (e.button !== 0) return
-  
+
   isPanning.value = true
   lastPos.value = { x: e.clientX, y: e.clientY }
 }
@@ -338,6 +342,44 @@ const handleMouseMove = (e) => {
 }
 
 const handleMouseUp = (e) => {
+  isPanning.value = false
+}
+
+// Touch-обработчики для мобильных устройств
+const handleTouchStart = (e) => {
+  // Предотвращаем скролл страницы
+  if (e.touches.length === 1) {
+    e.preventDefault()
+    isPanning.value = true
+    lastPos.value = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY
+    }
+  }
+}
+
+const handleTouchMove = (e) => {
+  if (!isPanning.value || e.touches.length !== 1) return
+
+  e.preventDefault()
+
+  const dx = e.touches[0].clientX - lastPos.value.x
+  const dy = e.touches[0].clientY - lastPos.value.y
+
+  offset.value = {
+    x: offset.value.x + dx,
+    y: offset.value.y + dy
+  }
+
+  lastPos.value = {
+    x: e.touches[0].clientX,
+    y: e.touches[0].clientY
+  }
+
+  draw()
+}
+
+const handleTouchEnd = (e) => {
   isPanning.value = false
 }
 
@@ -838,5 +880,100 @@ defineExpose({
 
 .legend-icon {
   font-size: 1.25rem;
+}
+
+/* Мобильные стили для легенды и зума */
+@media (max-width: 768px) {
+  .legend {
+    top: 0.5rem;
+    right: 0.5rem;
+    padding: 0.5rem 0.625rem;
+    gap: 0.3rem;
+  }
+
+  .legend-title {
+    font-size: 10px;
+  }
+
+  .legend-item {
+    gap: 0.3rem;
+  }
+
+  .legend-color {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  .legend-label {
+    font-size: 10px;
+  }
+
+  .zoom-controls {
+    bottom: 0.5rem;
+    right: 0.5rem;
+    padding: 0.3rem;
+    gap: 0.3rem;
+  }
+
+  .zoom-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 1rem;
+  }
+
+  .zoom-level {
+    font-size: 10px;
+    padding: 0.15rem 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .legend {
+    top: 0.3rem;
+    right: 0.3rem;
+    padding: 0.375rem 0.5rem;
+    gap: 0.25rem;
+    border-radius: 6px;
+  }
+
+  .legend-title {
+    font-size: 9px;
+    margin-bottom: 0.1rem;
+  }
+
+  .legend-item {
+    gap: 0.25rem;
+  }
+
+  .legend-color {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+
+  .legend-label {
+    font-size: 9px;
+  }
+
+  .zoom-controls {
+    bottom: 0.3rem;
+    right: 0.3rem;
+    padding: 0.25rem;
+    gap: 0.25rem;
+    border-radius: 6px;
+  }
+
+  .zoom-btn {
+    width: 26px;
+    height: 26px;
+    font-size: 0.9rem;
+    border-radius: 4px;
+  }
+
+  .zoom-level {
+    font-size: 9px;
+    padding: 0.1rem 0;
+  }
 }
 </style>
