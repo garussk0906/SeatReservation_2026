@@ -346,12 +346,21 @@ const handleMouseUp = (e) => {
 }
 
 // Touch-обработчики для мобильных устройств
+let touchStartTime = 0
+let touchStartPos = { x: 0, y: 0 }
+const TAP_THRESHOLD = 10 // пикселей — допустимое смещение для tap
+const TAP_MAX_TIME = 300 // мс — максимальное время для tap
+
 const handleTouchStart = (e) => {
-  // Предотвращаем скролл страницы
   if (e.touches.length === 1) {
     e.preventDefault()
     isPanning.value = true
     lastPos.value = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY
+    }
+    touchStartTime = Date.now()
+    touchStartPos = {
       x: e.touches[0].clientX,
       y: e.touches[0].clientY
     }
@@ -381,6 +390,59 @@ const handleTouchMove = (e) => {
 
 const handleTouchEnd = (e) => {
   isPanning.value = false
+
+  // Проверяем, был ли это tap (короткое касание без перемещения)
+  if (e.changedTouches.length === 1) {
+    const touchEndPos = {
+      x: e.changedTouches[0].clientX,
+      y: e.changedTouches[0].clientY
+    }
+
+    const elapsed = Date.now() - touchStartTime
+    const dx = touchEndPos.x - touchStartPos.x
+    const dy = touchEndPos.y - touchStartPos.y
+    const distance = Math.sqrt(dx * dx + dy * dy)
+
+    // Если это tap — обрабатываем как клик
+    if (distance < TAP_THRESHOLD && elapsed < TAP_MAX_TIME) {
+      // Создаём фейковый event для handleWorkspaceTap
+      handleWorkspaceTap(touchEndPos)
+    }
+  }
+}
+
+// Обработка tap на мобильных (аналог handleClick)
+const handleWorkspaceTap = (touchPos) => {
+  if (props.disabled) {
+    console.log('Помещение не активно, касание заблокировано')
+    return
+  }
+
+  const rect = canvas.value.getBoundingClientRect()
+  const touchX = (touchPos.x - rect.left - offset.value.x) / zoom.value
+  const touchY = (touchPos.y - rect.top - offset.value.y) / zoom.value
+
+  for (const ws of workspaces.value) {
+    const x = ws.x || 0
+    const y = ws.y || 0
+    const width = ws.width || 100
+    const height = ws.height || 50
+
+    if (touchX >= x - width / 2 && touchX <= x + width / 2 &&
+        touchY >= y - height / 2 && touchY <= y + height / 2) {
+
+      if (ws.status === 'inactive') {
+        console.log(`Рабочее место "${ws.name}" не активно, касание заблокировано`)
+        return
+      }
+
+      if (ws.status === 'available' || ws.status === 'myBooking') {
+        selectedWorkspace.value = ws
+        emit('workspace-click', ws)
+      }
+      return
+    }
+  }
 }
 
 const handleClick = (e) => {
