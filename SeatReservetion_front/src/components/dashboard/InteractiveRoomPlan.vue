@@ -131,7 +131,7 @@
               <!-- Название (при наведении) -->
               <Text
                 v-if="hoveredWorkspace?.id === workspace.id"
-                :text="workspace.name"
+                :text="formatWorkspaceName(workspace.name)"
                 :fontSize="12"
                 :y="-(workspace.height || 50) / 2 - 20"
                 align="center"
@@ -575,23 +575,42 @@ const handleStageMouseDown = (e) => {
   }
 }
 
+/**
+ * Форматирует имя рабочего места для отображения пользователю
+ * Если имя — просто число (например "1"), отображает "Рабочее место 1"
+ * Если уже содержит "Рабочее место", оставляет как есть
+ * Иначе отображает как есть
+ */
+const formatWorkspaceName = (name) => {
+  if (!name) return 'Рабочее место'
+  // Если уже содержит "Рабочее место", оставляем
+  if (name.includes('Рабочее место')) {
+    return name
+  }
+  // Проверяем, является ли имя просто числом
+  if (/^\d+$/.test(name.trim())) {
+    return `Рабочее место ${name}`
+  }
+  return name
+}
+
 const handleWorkspaceMouseEnter = (workspace) => {
   hoveredWorkspace.value = workspace
 
-  let text = workspace.name
+  let text = formatWorkspaceName(workspace.name)
   let subtext = ''
 
   if (workspace.status === 'available') {
-    text = `${workspace.name} — свободно`
+    text = `${formatWorkspaceName(workspace.name)} — свободно`
     subtext = 'Нажмите для бронирования'
   } else if (workspace.status === 'myBooking') {
-    text = `${workspace.name} — ваше бронирование`
+    text = `${formatWorkspaceName(workspace.name)} — ваше бронирование`
     subtext = 'Нажмите для отмены'
   } else if (workspace.status === 'booked') {
-    text = `${workspace.name} — занято`
+    text = `${formatWorkspaceName(workspace.name)} — занято`
     subtext = `Забронировано: ${workspace.currentBooking?.account_first_name || 'Пользователь'}`
   } else {
-    text = `${workspace.name} — недоступно`
+    text = `${formatWorkspaceName(workspace.name)} — недоступно`
     subtext = ''
   }
 

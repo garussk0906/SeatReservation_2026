@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List, Optional, Dict, Any
 import json
+import re
 
 from app.core.database import get_db
 from app.core.status_constants import WorkspaceStatuses, BookingStatuses
@@ -345,10 +346,9 @@ def save_room_plan(room_id: int, plan_data: RoomPlanCreate, db: Session = Depend
     
     db.commit()
 
-    # === Подсчитываем количество рабочих мест для генерации названий ===
-    workspace_counter = db.query(Workspace).filter(
-        Workspace.room_id == room_id
-    ).count()
+    # === Счётчик для генерации имён рабочих мест (начинаем с 0) ===
+    # Рабочие места уже удалены выше, считаем с нуля
+    workspace_counter = 0
 
     created_objects = []
     created_workspaces_map = {}  # room_object_id -> workspace_id
@@ -386,21 +386,27 @@ def save_room_plan(room_id: int, plan_data: RoomPlanCreate, db: Session = Depend
         # Если это рабочее место, создаем запись в workspace и workspace_on_plan
         if obj_data.get("object_type") == "workspace":
             workspace_counter += 1
-            
-            # Используем название из объекта или генерируем по умолчанию
-            workspace_name = obj_data.get("name")
-            if not workspace_name:
-                workspace_name = f"Рабочее место {workspace_counter}"
-            
+
+            # Извлекаем номер из имени (например "Рабочее место 3" → "3")
+            # или используем счётчик если имя не в формате
+            workspace_name_from_client = obj_data.get("name", "")
+            match = re.search(r'(\d+)\s*$', workspace_name_from_client)
+            if match:
+                # Извлекаем номер из имени: "Рабочее место 3" → "3"
+                workspace_name = match.group(1)
+            else:
+                # Если номер не найден, используем счётчик
+                workspace_name = str(workspace_counter)
+
             # Проверяем уникальность названия в помещении
             existing_workspace = db.query(Workspace).filter(
                 Workspace.name == workspace_name,
                 Workspace.room_id == room_id
             ).first()
-            
+
             if existing_workspace:
-                # Если название занято, добавляем номер
-                workspace_name = f"Рабочее место {workspace_counter}_{room_object.id}"
+                # Если название занято (крайне маловероятно при нумерации), пропускаем
+                continue
             
             # Создаем рабочее место в основной таблице
             workspace = Workspace(

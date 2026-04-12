@@ -741,46 +741,53 @@ const handleMouseDown = async (e) => {
   const objectTypes = ['workspace', 'printer', 'kitchen', 'meeting_room', 'staircase', 'restroom', 'toilet_female', 'toilet_male']
   if (objectTypes.includes(props.currentTool)) {
     const pos = getMousePos(e)
-    
-    // Определяем название и размеры объекта (базовый размер 100px = 100%)
-    let objectName, defaultSize
+
+    // Считаем сколько объектов этого типа уже есть на плане
+    const sameTypeObjects = store.objects.filter(obj => obj.object_type === props.currentTool)
+    const objectNumber = sameTypeObjects.length + 1
+
+    // Определяем базовое имя и размеры для типа объекта
+    let objectBaseName, defaultSize
     switch (props.currentTool) {
       case 'workspace':
-        objectName = 'Рабочее место'
+        objectBaseName = 'Рабочее место'
         defaultSize = 100
         break
       case 'printer':
-        objectName = 'Принтер'
+        objectBaseName = 'Принтер'
         defaultSize = 100
         break
       case 'kitchen':
-        objectName = 'Кухня'
+        objectBaseName = 'Кухня'
         defaultSize = 100
         break
       case 'meeting_room':
-        objectName = 'Переговорная'
+        objectBaseName = 'Переговорная'
         defaultSize = 100
         break
       case 'staircase':
-        objectName = 'Лестница'
+        objectBaseName = 'Лестница'
         defaultSize = 100
         break
       case 'restroom':
-        objectName = 'Раздевалка'
+        objectBaseName = 'Раздевалка'
         defaultSize = 100
         break
       case 'toilet_female':
-        objectName = 'Женский туалет'
+        objectBaseName = 'Женский туалет'
         defaultSize = 100
         break
       case 'toilet_male':
-        objectName = 'Мужской туалет'
+        objectBaseName = 'Мужской туалет'
         defaultSize = 100
         break
       default:
-        objectName = 'Объект'
+        objectBaseName = 'Объект'
         defaultSize = 100
     }
+
+    // Генерируем имя для отображения: "Рабочее место 1", "Принтер 2" и т.д.
+    const objectName = `${objectBaseName} ${objectNumber}`
 
     const newObject = {
       id: Date.now(),
@@ -789,8 +796,8 @@ const handleMouseDown = async (e) => {
       y: pos.y,
       width: defaultSize,
       height: defaultSize,
-      rotation: props.currentTool === 'workspace' ? 0 : 0,
-      name: objectName,
+      rotation: 0,
+      name: objectName, // Имя для отображения, бэкенд извлечёт номер
       is_active: true
     }
 
