@@ -7,9 +7,6 @@
     <canvas
       ref="canvas"
       class="room-plan-canvas"
-      :style="{
-        cursor: isPanning ? 'grabbing' : 'default'
-      }"
       @mousedown="handleMouseDown"
       @mousemove="handleMouseMove"
       @mouseup="handleMouseUp"
@@ -424,8 +421,6 @@ const zoomOut = () => {
 }
 
 const resetView = () => {
-  zoom.value = 1
-  offset.value = { x: 50, y: 50 }
   centerView()
   draw()
 }
@@ -454,32 +449,36 @@ const centerView = () => {
     const y = ws.y || 0
     const w = ws.width || 100
     const h = ws.height || 50
-    minX = Math.min(minX, x)
-    maxX = Math.max(maxX, x + w)
-    minY = Math.min(minY, y)
-    maxY = Math.max(maxY, y + h)
+    minX = Math.min(minX, x - w / 2)
+    maxX = Math.max(maxX, x + w / 2)
+    minY = Math.min(minY, y - h / 2)
+    maxY = Math.max(maxY, y + h / 2)
   })
 
-  const padding = 100
-  minX -= padding
-  minY -= padding
-  maxX += padding
-  maxY += padding
+  // Если ничего не найдено — выходим
+  if (minX === Infinity) return
 
-  const contentWidth = maxX - minX
-  const contentHeight = maxY - minY
+  const padding = 60
+  const contentWidth = (maxX - minX) + padding * 2
+  const contentHeight = (maxY - minY) + padding * 2
 
   const canvasWidth = canvas.value?.width || 800
   const canvasHeight = canvas.value?.height || 600
 
+  // Вычисляем зум чтобы контент вписался в контейнер
   const scaleX = canvasWidth / contentWidth
   const scaleY = canvasHeight / contentHeight
-  const newZoom = Math.min(scaleX, scaleY, 2) * 0.9
+  const newZoom = Math.min(scaleX, scaleY, 2)
 
   zoom.value = newZoom
+
+  // Центрируем: середина контента = середина контейнера
+  const contentCenterX = (minX + maxX) / 2
+  const contentCenterY = (minY + maxY) / 2
+
   offset.value = {
-    x: (canvasWidth - (maxX + minX) * newZoom) / 2,
-    y: (canvasHeight - (maxY + minY) * newZoom) / 2
+    x: canvasWidth / 2 - contentCenterX * newZoom,
+    y: canvasHeight / 2 - contentCenterY * newZoom
   }
 }
 
@@ -664,19 +663,33 @@ defineExpose({
 .room-plan-canvas-container {
   position: relative;
   width: 100%;
-  /* Фиксированная высота с прокруткой внутри */
+  /* Фиксированная высота, без прокрутки — панорамирование через drag */
   height: 600px;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 249, 250, 0.98) 100%);
   border-radius: 12px;
-  overflow: auto;
+  overflow: hidden;
   box-shadow: 0 4px 16px rgba(102, 126, 234, 0.15);
 }
 
+/* Скрываем полосы прокрутки для всех браузеров */
+.room-plan-canvas-container::-webkit-scrollbar {
+  display: none;
+}
+
+.room-plan-canvas-container {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 .room-plan-canvas {
-  /* Canvas всегда больше контейнера для панорамирования */
+  /* Canvas больше контейнера для панорамирования */
   display: block;
-  cursor: default;
+  cursor: grab;
   touch-action: none;
+}
+
+.room-plan-canvas:active {
+  cursor: grabbing;
 }
 
 /* Адаптивность для планшетов */
