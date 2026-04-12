@@ -5,7 +5,8 @@
       <svg class="bell-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
       </svg>
-      <span v-if="unreadCount > 0" class="unread-badge">{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
+      <span v-if="unreadCount > 0" class="unread-badge" @click.stop="goToNotifications">{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
+      <span v-else class="unread-badge no-unread" @click.stop="goToNotifications">●</span>
     </button>
 
     <!-- Выпадающий список -->
@@ -23,11 +24,14 @@
           <p>Загрузка...</p>
         </div>
 
-        <div v-else-if="notifications.length === 0" class="dropdown-empty">
+        <div v-if="notifications.length === 0" class="dropdown-empty">
           <svg class="empty-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
           </svg>
           <p>Нет уведомлений</p>
+          <router-link to="/notifications" class="view-all-link-empty">
+            Перейти к уведомлениям →
+          </router-link>
         </div>
 
         <div v-else class="dropdown-list">
@@ -130,6 +134,11 @@ const loadNotifications = async () => {
 const markAllAsRead = () => {
   // В будущем можно добавить API метод для массового прочтения
   notificationStore.unreadCount = 0
+}
+
+const goToNotifications = () => {
+  closeDropdown()
+  router.push('/notifications')
 }
 
 const getNotificationIconClass = (type) => {
@@ -243,6 +252,21 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   box-shadow: 0 2px 4px rgba(239, 68, 68, 0.4);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.unread-badge:hover {
+  transform: scale(1.1);
+}
+
+.unread-badge.no-unread {
+  background: rgba(255, 255, 255, 0.3);
+  color: white;
+  font-size: 0.5rem;
+  min-width: 0.625rem;
+  height: 0.625rem;
+  box-shadow: none;
 }
 
 .dropdown-content {
@@ -330,6 +354,21 @@ onMounted(() => {
 .dropdown-empty p {
   margin: 0;
   font-size: 0.95rem;
+}
+
+.view-all-link-empty {
+  display: inline-block;
+  margin-top: 1rem;
+  color: #3b82f6;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.view-all-link-empty:hover {
+  color: #2563eb;
+  text-decoration: underline;
 }
 
 .dropdown-list {
