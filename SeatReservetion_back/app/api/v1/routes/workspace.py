@@ -303,11 +303,11 @@ async def update_workspace(
 async def delete_workspace(workspace_id: int, db: Session = Depends(get_db)):
     """
     Удалить рабочее место
-    
+
     Args:
         workspace_id: ID рабочего места
         db: Сессия базы данных
-    
+
     Raises:
         HTTPException: 404 если рабочее место не найдено
     """
@@ -318,10 +318,47 @@ async def delete_workspace(workspace_id: int, db: Session = Depends(get_db)):
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Рабочее место с ID {workspace_id} не найдено"
             )
+
+        # Находим активные бронирования этого рабочего места
+        from app.models.status import Status
         
+        # Статус "cancelled" для отмены бронирований
+        cancelled_status = db.query(Status).filter(Status.name == "cancelled").first()
+        # Статус "confirmed" (13) для поиска активных бронирований
+        confirmed_status_id = 13
+        
+        active_bookings = db.query(Booking).filter(
+            and_(
+                Booking.workspace_id == workspace_id,
+                Booking.status_id == confirmed_status_id
+            )
+        ).all()
+
+        # Группируем бронирования по пользователям и отправляем уведомления
+        if active_bookings:
+            notification_service = get_notification_service(db)
+            
+            # Собираем ID бронирований для уведомлений
+            booking_ids = [b.id for b in active_bookings]
+            
+            try:
+                notification_service.send_workspace_disabled_notification(
+                    workspace_id=workspace_id,
+                    affected_booking_ids=booking_ids
+                )
+            except Exception as notif_error:
+                print(f"Предупреждение: не удалось отправить уведомление: {notif_error}")
+
+            # Отменяем все активные бронирования
+            if cancelled_status:
+                for booking in active_bookings:
+                    booking.status_id = cancelled_status.id
+                db.commit()  # Сохраняем отмену бронирований
+
+        # Удаляем рабочее место
         db.delete(workspace)
         db.commit()
-        
+
     except HTTPException:
         raise
     except Exception as e:
