@@ -832,44 +832,139 @@ onMounted(() => {
 
 /* Адаптивность */
 @media (max-width: 768px) {
+  .profile-page {
+    padding-top: 80px;
+  }
+
   .profile-container {
     padding: 0 10px 10px 10px;
   }
-  
+
   .profile-content {
-    padding-top: 6rem;
+    padding-top: 0;
   }
-  
+
   .info-grid {
     grid-template-columns: 1fr;
-    gap: 1rem;
-    padding: 1rem;
+    gap: 0.75rem;
+    padding: 0.75rem;
   }
-  
+
+  .info-grid label,
+  .info-grid span {
+    font-size: 0.85rem;
+  }
+
   .stats-grid {
     grid-template-columns: 1fr;
     gap: 0.75rem;
-    padding: 1rem;
+    padding: 0.75rem;
   }
-  
+
   .stat-card {
-    padding: 1rem;
+    padding: 0.75rem;
   }
-  
+
+  .stat-card h4 {
+    font-size: 0.85rem;
+  }
+
+  .stat-card .stat-value {
+    font-size: 1.25rem;
+  }
+
   .actions-grid {
     grid-template-columns: 1fr;
     gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .action-btn {
+    padding: 0.75rem;
+  }
+
+  .action-btn span {
+    font-size: 0.85rem;
+  }
+
+  .user-avatar {
     padding: 1rem;
   }
-  
-  .user-avatar {
-    padding: 1.5rem;
-  }
-  
+
   .avatar-circle {
-    width: 60px;
-    height: 60px;
-    font-size: 1.2rem;
+    width: 50px;
+    height: 50px;
+    font-size: 1rem;
+  }
+
+  .profile-sections h2 {
+    font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .profile-page {
+    padding-top: 70px;
+  }
+
+  .profile-container {
+    padding: 0 8px 8px 8px;
+  }
+
+  .info-grid {
+    padding: 0.625rem;
+    gap: 0.5rem;
+  }
+
+  .info-grid label,
+  .info-grid span {
+    font-size: 0.8rem;
+  }
+
+  .stats-grid {
+    padding: 0.625rem;
+  }
+
+  .stat-card {
+    padding: 0.625rem;
+  }
+
+  .stat-card h4 {
+    font-size: 0.8rem;
+  }
+
+  .stat-card .stat-value {
+    font-size: 1.1rem;
+  }
+
+  .actions-grid {
+    padding: 0.625rem;
+  }
+
+  .action-btn {
+    padding: 0.625rem;
+  }
+
+  .action-btn span {
+    font-size: 0.8rem;
+  }
+
+  .user-avatar {
+    padding: 0.75rem;
+  }
+
+  .avatar-circle {
+    width: 45px;
+    height: 45px;
+    font-size: 0.9rem;
+  }
+
+  .profile-sections h2 {
+    font-size: 1rem;
+  }
+
+  .profile-sections h3 {
+    font-size: 0.9rem;
   }
 }
 </style>

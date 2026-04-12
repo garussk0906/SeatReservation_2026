@@ -925,7 +925,7 @@ onMounted(async () => {
 /* Маленькие мобильные (до 480px) */
 @media (max-width: 480px) {
   .dashboard-page {
-    padding-top: 60px;
+    padding-top: 65px;
   }
 
   .dashboard-container {

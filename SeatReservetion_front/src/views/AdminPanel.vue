@@ -1252,17 +1252,29 @@ onMounted(async () => {
 }
 
 @media (max-width: 768px) {
+  .admin-panel {
+    padding-top: 80px;
+  }
+
   .admin-main {
     padding: 0.5rem;
-    margin-top: 20px;
+    margin-top: 0;
   }
 
   .stat-card {
-    padding: 1rem;
+    padding: 0.75rem;
   }
 
   .stat-card h3 {
-    font-size: 1.5rem;
+    font-size: 1.25rem;
+  }
+
+  .stat-card p {
+    font-size: 0.8rem;
+  }
+
+  .section-header h2 {
+    font-size: 1.1rem;
   }
 
   .filter-section {
@@ -1274,20 +1286,36 @@ onMounted(async () => {
   .filter-section select {
     min-width: auto;
     width: 100%;
+    font-size: 0.85rem;
+    padding: 0.5rem;
   }
 
   .admin-table th,
   .admin-table td {
-    padding: 0.5rem;
-    font-size: 0.875rem;
+    padding: 0.4rem;
+    font-size: 0.8rem;
   }
 
+  .admin-table th {
+    font-size: 0.75rem;
+  }
 }
 
 @media (max-width: 480px) {
+  .admin-panel {
+    padding-top: 70px;
+  }
 
   .stats-grid {
     grid-template-columns: 1fr;
+  }
+
+  .stat-card h3 {
+    font-size: 1.1rem;
+  }
+
+  .stat-card p {
+    font-size: 0.75rem;
   }
 
   .admin-nav ul {
@@ -1295,8 +1323,37 @@ onMounted(async () => {
   }
 
   .admin-nav button {
-    font-size: 0.875rem;
-    padding: 0.75rem 1.5rem;
+    font-size: 0.8rem;
+    padding: 0.6rem 1rem;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    padding: 0.3rem;
+    font-size: 0.7rem;
+  }
+
+  .section-header h2 {
+    font-size: 1rem;
+  }
+
+  .section-header button {
+    font-size: 0.75rem;
+    padding: 0.4rem 0.75rem;
+  }
+
+  .pagination {
+    gap: 0.5rem;
+    padding: 1rem;
+  }
+
+  .pagination-btn {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .pagination-info {
+    font-size: 0.75rem;
   }
 }
 
