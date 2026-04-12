@@ -570,8 +570,11 @@ onUnmounted(() => {
   }
 
   .mini-calendar {
-    width: 100%;
-    min-width: unset;
+    width: auto;
+    min-width: 280px;
+    max-width: 320px;
+    left: 0;
+    right: auto;
   }
 
   .info-section {
@@ -621,8 +624,10 @@ onUnmounted(() => {
 
   .mini-calendar {
     padding: 0.75rem;
-    min-width: unset;
-    width: calc(100vw - 2rem);
+    min-width: 260px;
+    max-width: 300px;
+    left: 0;
+    right: auto;
   }
 
   .calendar-header {
