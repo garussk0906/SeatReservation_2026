@@ -426,8 +426,9 @@ const resetView = () => {
 }
 
 const centerView = () => {
-  if (workspaces.value.length === 0 && walls.value.length === 0) return
+  if (!container.value || !canvas.value) return
 
+  // Собираем границы контента (стены + рабочие места)
   let minX = Infinity, maxX = -Infinity
   let minY = Infinity, maxY = -Infinity
 
@@ -455,30 +456,36 @@ const centerView = () => {
     maxY = Math.max(maxY, y + h / 2)
   })
 
-  // Если ничего не найдено — выходим
-  if (minX === Infinity) return
+  // Если ничего не найдено — ставим дефолтный offset
+  if (minX === Infinity) {
+    offset.value = { x: 100, y: 100 }
+    zoom.value = 1
+    return
+  }
 
   const padding = 60
   const contentWidth = (maxX - minX) + padding * 2
   const contentHeight = (maxY - minY) + padding * 2
 
-  const canvasWidth = canvas.value?.width || 800
-  const canvasHeight = canvas.value?.height || 600
+  // Используем размер КОНТЕЙНЕРА (видимая область), а не canvas
+  const containerWidth = container.value.clientWidth
+  const containerHeight = container.value.clientHeight
 
-  // Вычисляем зум чтобы контент вписался в контейнер
-  const scaleX = canvasWidth / contentWidth
-  const scaleY = canvasHeight / contentHeight
+  // Вычисляем зум чтобы контент вписался в видимую область
+  const scaleX = containerWidth / contentWidth
+  const scaleY = containerHeight / contentHeight
   const newZoom = Math.min(scaleX, scaleY, 2)
 
   zoom.value = newZoom
 
-  // Центрируем: середина контента = середина контейнера
+  // Середина контента в мировых координатах
   const contentCenterX = (minX + maxX) / 2
   const contentCenterY = (minY + maxY) / 2
 
+  // Offset = середина контейнера - середина контента * зум
   offset.value = {
-    x: canvasWidth / 2 - contentCenterX * newZoom,
-    y: canvasHeight / 2 - contentCenterY * newZoom
+    x: containerWidth / 2 - contentCenterX * newZoom,
+    y: containerHeight / 2 - contentCenterY * newZoom
   }
 }
 
