@@ -4,7 +4,5 @@
 *.vscode*
 /SeatReservetion_front/node_modules/
 /SeatReservetion_front/dist/
-.qwen
-*qwen*
 .env
 .playwright-mcp
