@@ -176,9 +176,22 @@ const getObjectTypeName = (type) => {
   return names[type] || type
 }
 
-const updateProperty = (property, value) => {
-  if (props.selectedObject) {
-    emit('update', props.selectedObject.id, { [property]: value })
+const updateProperty = async (property, value) => {
+  if (!props.selectedObject) return
+
+  emit('update', props.selectedObject.id, { [property]: value })
+
+  // Для рабочих мест сохраняем описание через API
+  if (property === 'description' && props.selectedObject.object_type === 'workspace' && workspaceOnPlanId.value) {
+    const roomId = editorStore.currentRoom?.id
+    if (!roomId) return
+
+    try {
+      await roomObjectsAPI.updateWorkspaceDescription(roomId, workspaceOnPlanId.value, value || '')
+    } catch (error) {
+      console.error('Ошибка сохранения описания:', error)
+      notificationStore.error('Не удалось сохранить описание', 'Ошибка')
+    }
   }
 }
 

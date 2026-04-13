@@ -600,7 +600,10 @@ const handleWorkspaceMouseEnter = (workspace) => {
   let text = formatWorkspaceName(workspace.name)
   let subtext = ''
 
-  if (workspace.status === 'available') {
+  // Добавляем описание если есть
+  if (workspace.description) {
+    subtext = workspace.description
+  } else if (workspace.status === 'available') {
     text = `${formatWorkspaceName(workspace.name)} — свободно`
     subtext = 'Нажмите для бронирования'
   } else if (workspace.status === 'myBooking') {

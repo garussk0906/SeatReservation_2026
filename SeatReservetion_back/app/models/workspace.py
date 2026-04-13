@@ -3,7 +3,7 @@
 Отдельные рабочие места в помещениях компании, которые можно бронировать.
 Каждое место привязано к конкретной комнате и имеет статус активности.
 """
-from sqlalchemy import Column, String, Boolean, Integer, ForeignKey, UniqueConstraint
+from sqlalchemy import Column, String, Boolean, Integer, ForeignKey, UniqueConstraint, Text
 from sqlalchemy.orm import relationship
 from app.core.base import BaseModel
 
@@ -13,6 +13,7 @@ class Workspace(BaseModel):
     __tablename__ = "workspaces"
 
     name = Column(String(200), nullable=False, comment="Название рабочего места")
+    description = Column(Text, nullable=True, comment="Описание рабочего места")
     is_active = Column(Boolean, default=True, comment="Активное ли место (устаревшее поле, используется status_id)")
     room_id = Column(Integer, ForeignKey("rooms.id"), nullable=False, comment="ID помещения")
     status_id = Column(Integer, ForeignKey("statuses.id"), nullable=True, comment="ID статуса рабочего места (free, occupied, inactive)")

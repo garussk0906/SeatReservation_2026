@@ -387,16 +387,13 @@ def save_room_plan(room_id: int, plan_data: RoomPlanCreate, db: Session = Depend
         if obj_data.get("object_type") == "workspace":
             workspace_counter += 1
 
-            # Извлекаем номер из имени (например "Рабочее место 3" → "3")
-            # или используем счётчик если имя не в формате
-            workspace_name_from_client = obj_data.get("name", "")
-            match = re.search(r'(\d+)\s*$', workspace_name_from_client)
-            if match:
-                # Извлекаем номер из имени: "Рабочее место 3" → "3"
-                workspace_name = match.group(1)
+            # Используем имя из фронтенда как есть (напр. "Рабочее место 1")
+            # или генерируем если не передано
+            workspace_name_from_client = obj_data.get("name")
+            if workspace_name_from_client:
+                workspace_name = workspace_name_from_client
             else:
-                # Если номер не найден, используем счётчик
-                workspace_name = str(workspace_counter)
+                workspace_name = f"Рабочее место {workspace_counter}"
 
             # Проверяем уникальность названия в помещении
             existing_workspace = db.query(Workspace).filter(
@@ -405,8 +402,8 @@ def save_room_plan(room_id: int, plan_data: RoomPlanCreate, db: Session = Depend
             ).first()
 
             if existing_workspace:
-                # Если название занято (крайне маловероятно при нумерации), пропускаем
-                continue
+                # Если название занято, добавляем номер
+                workspace_name = f"{workspace_name_from_client or 'Рабочее место'}_{workspace_counter}"
             
             # Создаем рабочее место в основной таблице
             workspace = Workspace(
@@ -414,15 +411,17 @@ def save_room_plan(room_id: int, plan_data: RoomPlanCreate, db: Session = Depend
                 room_id=room_id,
                 is_active=True,
                 status_id=WorkspaceStatuses.FREE,  # ✅ 10 = free (вместо status_id=1)
+                description=obj_data.get("description"),  # сохраняем описание
             )
             db.add(workspace)
             db.flush()  # Получаем ID
-            
+
             # Сохраняем маппинг
             created_workspaces_map[room_object.id] = workspace.id
-            
-            # Обновляем name в RoomObject
+
+            # Обновляем name и description в RoomObject
             room_object.name = workspace_name
+            room_object.description = obj_data.get("description")
             
             # Создаем запись в workspace_on_plan
             workspace_on_plan = WorkspaceOnPlan(
@@ -595,6 +594,50 @@ def update_workspace_name(
     }
 
 
+# === Endpoint для обновления описания рабочего места ===
+
+@router.put("/{room_id}/workspaces-on-plan/{wp_id}/description", response_model=Dict[str, Any])
+def update_workspace_description(
+    room_id: int,
+    wp_id: int,
+    desc_data: Dict[str, str],
+    db: Session = Depends(get_db)
+):
+    """
+    Обновить описание рабочего места на плане
+
+    - **room_id**: ID помещения
+    - **wp_id**: ID записи в workspace_on_plan
+    - **description**: Новое описание рабочего места
+    """
+    wp = db.query(WorkspaceOnPlan).filter(WorkspaceOnPlan.id == wp_id).first()
+    if not wp:
+        raise HTTPException(status_code=404, detail="Запись не найдена")
+
+    room_object = db.query(RoomObject).filter(RoomObject.id == wp.room_object_id).first()
+    if not room_object or room_object.room_id != room_id:
+        raise HTTPException(status_code=404, detail="Рабочее место не принадлежит этому помещению")
+
+    new_description = desc_data.get("description", "").strip()
+
+    # Обновляем в room_object
+    room_object.description = new_description if new_description else None
+
+    # Обновляем в workspace
+    if wp.workspace_id:
+        workspace = db.query(Workspace).filter(Workspace.id == wp.workspace_id).first()
+        if workspace:
+            workspace.description = new_description if new_description else None
+
+    db.commit()
+
+    return {
+        "message": "Описание успешно обновлено",
+        "workspace_id": wp.workspace_id,
+        "description": new_description
+    }
+
+
 # === Endpoint для получения рабочих мест с координатами ===
 
 @router.get("/{room_id}/workspaces/with-locations", response_model=List[Dict[str, Any]])
@@ -687,7 +730,8 @@ def get_workspaces_with_locations(
             "id": workspace_on_plan.workspace_id if workspace_on_plan.workspace_id else workspace_on_plan.id,
             "workspace_on_plan_id": workspace_on_plan.id,
             "room_object_id": room_obj.id,
-            "name": workspace.name if workspace else f"Рабочее место {workspace_on_plan.workspace_number or room_obj.id}",
+            "name": room_obj.name if room_obj.name else (workspace.name if workspace else f"Рабочее место {workspace_on_plan.workspace_number or room_obj.id}"),
+            "description": room_obj.description,
             "x": room_obj.x,
             "y": room_obj.y,
             "width": room_obj.width,

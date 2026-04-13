@@ -194,6 +194,21 @@ export const roomObjectsAPI = {
   },
 
   /**
+   * Обновить описание рабочего места
+   */
+  async updateWorkspaceDescription(roomId, workspaceOnPlanId, newDescription) {
+    try {
+      const response = await api.put(`/api/v1/rooms/${roomId}/workspaces-on-plan/${workspaceOnPlanId}/description`, {
+        description: newDescription
+      })
+      return response.data
+    } catch (error) {
+      console.error('Ошибка обновления описания рабочего места:', error)
+      throw error
+    }
+  },
+
+  /**
    * Получить рабочие места с координатами
    */
   async getWorkspacesWithLocations(roomId, bookingDate = null) {

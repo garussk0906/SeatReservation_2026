@@ -137,7 +137,7 @@
     <BookingConfirmModal
       :show="showModal"
       :mode="modalMode"
-      :workspace-name="formatWorkspaceName(selectedWorkspace?.name)"
+      :workspace-name="selectedWorkspace?.name"
       :workspace-id="selectedWorkspace?.id"
       :booking-id="selectedBooking?.id"
       :date="selectedDate"
@@ -194,16 +194,6 @@ const isProcessing = ref(false)
 
 // Ссылка на компонент плана
 const roomPlan = ref(null)
-
-/**
- * Форматирует имя рабочего места для отображения
- */
-const formatWorkspaceName = (name) => {
-  if (!name) return 'Рабочее место'
-  if (name.includes('Рабочее место')) return name
-  if (/^\d+$/.test(name.trim())) return `Рабочее место ${name}`
-  return name
-}
 
 // Вычисляемые свойства
 const totalWorkspaces = computed(() => {
